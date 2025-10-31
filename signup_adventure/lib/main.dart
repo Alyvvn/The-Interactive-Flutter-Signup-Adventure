@@ -13,12 +13,11 @@ class SignupAdventureApp extends StatelessWidget {
     return MaterialApp(
       title: 'Signup Adventure',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        useMaterial3: true,
-        fontFamily: 'Roboto',
-      ),
-      home: const WelcomeScreen(),
-      debugShowCheckedModeBanner: false,
-    );
-  }
+primarySwatch: Colors.deepPurple,
+fontFamily: 'Roboto',
+),
+home: const WelcomeScreen(), // This points to your imported screen
+debugShowCheckedModeBanner: false,
+);
+}
 }

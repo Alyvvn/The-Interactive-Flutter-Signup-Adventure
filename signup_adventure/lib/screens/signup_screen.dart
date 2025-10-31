@@ -14,10 +14,14 @@ class _SignupScreenState extends State<SignupScreen> with TickerProviderStateMix
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
+  final FocusNode _nameFocus = FocusNode();
+  final FocusNode _emailFocus = FocusNode();
+  final FocusNode _passwordFocus = FocusNode();
+
   int? _selectedAvatarIndex;
   late AnimationController _bounceController;
 
-  // Simple avatar set using icons (no external assets required)
+  // avatar set using icons 
   final List<IconData> _avatars = <IconData>[
     Icons.rocket_launch_rounded,
     Icons.sports_esports_rounded,
@@ -53,12 +57,14 @@ class _SignupScreenState extends State<SignupScreen> with TickerProviderStateMix
     _emailController.dispose();
     _passwordController.dispose();
     _bounceController.dispose();
+    _nameFocus.dispose();
+    _emailFocus.dispose();
+    _passwordFocus.dispose();
     super.dispose();
   }
 
   void _onFormChanged() {
     setState(() {
-      // Trigger rebuild for progress and password strength
       _handleMilestones();
     });
   }
@@ -175,6 +181,19 @@ class _SignupScreenState extends State<SignupScreen> with TickerProviderStateMix
     );
   }
 
+  InputDecoration _decorate(String label, FocusNode node) {
+    final bool active = node.hasFocus;
+    return InputDecoration(
+      labelText: label,
+      border: const OutlineInputBorder(),
+      focusedBorder: const OutlineInputBorder(
+        borderSide: BorderSide(color: Colors.deepPurple, width: 2),
+      ),
+      filled: active,
+      fillColor: active ? Colors.deepPurple.shade50 : null,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final double strength = _passwordStrength();
@@ -199,10 +218,10 @@ class _SignupScreenState extends State<SignupScreen> with TickerProviderStateMix
                     children: <Widget>[
                       TextFormField(
                         controller: _nameController,
-                        decoration: const InputDecoration(
-                          labelText: 'Name',
-                          prefixIcon: Icon(Icons.person_outline),
-                          border: OutlineInputBorder(),
+                        focusNode: _nameFocus,
+                        onFieldSubmitted: (_) => FocusScope.of(context).requestFocus(_emailFocus),
+                        decoration: _decorate('Name', _nameFocus).copyWith(
+                          prefixIcon: const Icon(Icons.person_outline),
                         ),
                         validator: (String? v) =>
                             (v == null || v.trim().isEmpty) ? 'Enter your name' : null,
@@ -210,10 +229,10 @@ class _SignupScreenState extends State<SignupScreen> with TickerProviderStateMix
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: _emailController,
-                        decoration: const InputDecoration(
-                          labelText: 'Email',
-                          prefixIcon: Icon(Icons.email_outlined),
-                          border: OutlineInputBorder(),
+                        focusNode: _emailFocus,
+                        onFieldSubmitted: (_) => FocusScope.of(context).requestFocus(_passwordFocus),
+                        decoration: _decorate('Email', _emailFocus).copyWith(
+                          prefixIcon: const Icon(Icons.email_outlined),
                         ),
                         keyboardType: TextInputType.emailAddress,
                         validator: (String? v) =>
@@ -222,10 +241,10 @@ class _SignupScreenState extends State<SignupScreen> with TickerProviderStateMix
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: _passwordController,
-                        decoration: const InputDecoration(
-                          labelText: 'Password',
-                          prefixIcon: Icon(Icons.lock_outline),
-                          border: OutlineInputBorder(),
+                        focusNode: _passwordFocus,
+                        onFieldSubmitted: (_) => _passwordFocus.unfocus(),
+                        decoration: _decorate('Password', _passwordFocus).copyWith(
+                          prefixIcon: const Icon(Icons.lock_outline),
                         ),
                         obscureText: true,
                         validator: (String? v) =>
@@ -368,5 +387,3 @@ class _ProgressTracker extends StatelessWidget {
     );
   }
 }
-
-
